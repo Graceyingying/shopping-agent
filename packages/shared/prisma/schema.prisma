@@ -1,0 +1,261 @@
+// Prisma Schema for Secure Shopping Agent Platform
+// 安全代購網站平台資料庫 Schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// 使用者管理 (User Management)
+// ============================================================================
+
+model User {
+  id                         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                      String    @unique @db.VarChar(255)
+  passwordHash               String    @map("password_hash") @db.VarChar(255)
+  name                       String    @db.VarChar(255)
+  role                       UserRole
+  emailVerified              Boolean   @default(false) @map("email_verified")
+  emailVerificationToken     String?   @unique @map("email_verification_token") @db.VarChar(255)
+  emailVerificationExpires   DateTime? @map("email_verification_expires") @db.Timestamp(6)
+  passwordResetToken         String?   @map("password_reset_token") @db.VarChar(255)
+  passwordResetExpires       DateTime? @map("password_reset_expires") @db.Timestamp(6)
+  failedLoginAttempts        Int       @default(0) @map("failed_login_attempts")
+  accountLockedUntil         DateTime? @map("account_locked_until") @db.Timestamp(6)
+  createdAt                  DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                  DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+  deletedAt                  DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  // Relations
+  products                   Product[]
+  orders                     Order[]
+  sellerCampaigns            Campaign[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+enum UserRole {
+  buyer
+  seller
+  admin
+}
+
+// ============================================================================
+// 行程檔期 (Campaigns)
+// ============================================================================
+
+model Campaign {
+  id                      String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sellerId                String         @map("seller_id") @db.Uuid
+  name                    String         @db.VarChar(255)
+  country                 String         @db.VarChar(100)
+  startDate               DateTime       @map("start_date") @db.Date
+  endDate                 DateTime       @map("end_date") @db.Date
+  orderCutoffTime         DateTime       @map("order_cutoff_time") @db.Timestamp(6)
+  estimatedShippingDate   DateTime?      @map("estimated_shipping_date") @db.Date
+  status                  CampaignStatus @default(active)
+  createdAt               DateTime       @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  seller                  User           @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  products                Product[]
+  orders                  Order[]
+
+  @@index([sellerId])
+  @@index([startDate, endDate])
+  @@index([status])
+  @@map("campaigns")
+}
+
+enum CampaignStatus {
+  active
+  closed
+  completed
+}
+
+// ============================================================================
+// 商品管理 (Product Management)
+// ============================================================================
+
+model Product {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sellerId    String        @map("seller_id") @db.Uuid
+  campaignId  String?       @map("campaign_id") @db.Uuid
+  name        String        @db.VarChar(500)
+  description String?       @db.Text
+  price       Decimal       @db.Decimal(10, 2)
+  stock       Int           @default(0)
+  category    String?       @db.VarChar(100)
+  status      ProductStatus @default(active)
+  images      Json          @default("[]") @db.JsonB
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamp(6)
+  deletedAt   DateTime?     @map("deleted_at") @db.Timestamp(6)
+
+  // Relations
+  seller      User          @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  campaign    Campaign?     @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  orderItems  OrderItem[]
+
+  @@index([sellerId])
+  @@index([campaignId])
+  @@index([category])
+  @@index([status])
+  @@index([price])
+  @@map("products")
+}
+
+enum ProductStatus {
+  active
+  inactive
+  sold_out
+}
+
+// ============================================================================
+// 訂單管理 (Order Management)
+// ============================================================================
+
+model Order {
+  id                    String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderNumber           String        @unique @map("order_number") @db.VarChar(50)
+  buyerId               String        @map("buyer_id") @db.Uuid
+  campaignId            String?       @map("campaign_id") @db.Uuid
+  itemsAmount           Decimal       @default(0) @map("items_amount") @db.Decimal(10, 2)
+  agentFee              Decimal       @default(0) @map("agent_fee") @db.Decimal(10, 2)
+  domesticShippingFee   Decimal       @default(0) @map("domestic_shipping_fee") @db.Decimal(10, 2)
+  // totalAmount is a GENERATED ALWAYS AS stored column: itemsAmount + agentFee + domesticShippingFee
+  totalAmount           Decimal       @map("total_amount") @db.Decimal(10, 2) @default(dbgenerated("(items_amount + agent_fee + domestic_shipping_fee)"))
+  status                OrderStatus   @default(pending_payment)
+  paymentStatus         PaymentStatus @default(pending) @map("payment_status")
+  shippingAddress       Json          @map("shipping_address") @db.JsonB
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamp(6)
+  cancelledAt           DateTime?     @map("cancelled_at") @db.Timestamp(6)
+  completedAt           DateTime?     @map("completed_at") @db.Timestamp(6)
+
+  // Relations
+  buyer                 User          @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  campaign              Campaign?     @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  items                 OrderItem[]
+  payments              Payment[]
+
+  @@index([buyerId])
+  @@index([campaignId])
+  @@index([status])
+  @@index([orderNumber])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+enum OrderStatus {
+  pending_payment
+  paid
+  purchasing
+  returning
+  shipped_locally
+  completed
+  cancelled
+  refunded
+  out_of_stock
+}
+
+enum PaymentStatus {
+  pending
+  completed
+  failed
+  refunded
+}
+
+model OrderItem {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId     String   @map("order_id") @db.Uuid
+  productId   String   @map("product_id") @db.Uuid
+  productName String   @map("product_name") @db.VarChar(500)
+  quantity    Int
+  price       Decimal  @db.Decimal(10, 2)
+  subtotal    Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relations
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+// ============================================================================
+// 付款管理 (Payment Management)
+// ============================================================================
+
+model Payment {
+  id                    String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId               String        @map("order_id") @db.Uuid
+  amount                Decimal       @db.Decimal(10, 2)
+  currency              String        @default("TWD") @db.VarChar(3)
+  paymentMethod         PaymentMethod @map("payment_method")
+  status                PaymentStatus @default(pending)
+  gatewayTransactionId  String?       @map("gateway_transaction_id") @db.VarChar(255)
+  gatewayResponse       Json?         @map("gateway_response") @db.JsonB
+  escrowStatus          EscrowStatus  @default(held) @map("escrow_status")
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
+  completedAt           DateTime?     @map("completed_at") @db.Timestamp(6)
+  refundedAt            DateTime?     @map("refunded_at") @db.Timestamp(6)
+
+  // Relations
+  order                 Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  refunds               Refund[]
+
+  @@index([orderId])
+  @@index([status])
+  @@index([gatewayTransactionId])
+  @@map("payments")
+}
+
+enum PaymentMethod {
+  stripe
+  paypal
+  ecpay
+  newebpay
+  linepay
+  applepay
+}
+
+enum EscrowStatus {
+  held
+  released
+  refunded
+}
+
+model Refund {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  paymentId       String       @map("payment_id") @db.Uuid
+  amount          Decimal      @db.Decimal(10, 2)
+  reason          String       @db.Text
+  status          RefundStatus @default(pending)
+  gatewayRefundId String?      @map("gateway_refund_id") @db.VarChar(255)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamp(6)
+  completedAt     DateTime?    @map("completed_at") @db.Timestamp(6)
+
+  // Relations
+  payment         Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@index([status])
+  @@map("refunds")
+}
+
+enum RefundStatus {
+  pending
+  completed
+  failed
+}

@@ -1,0 +1,15 @@
+packages:
+  # 微服務
+  - 'services/*'
+
+  # 共享套件
+  - 'packages/*'
+
+  # 前端應用程式
+  - 'apps/*'
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': false
+  bcrypt: false
+  esbuild: true
+  prisma: false

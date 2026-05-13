@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Configuration files
+*.config.js
+*.config.ts
+
+# Generated files
+*.d.ts
+
+# Logs
+*.log
