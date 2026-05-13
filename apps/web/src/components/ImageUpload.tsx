@@ -24,7 +24,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({ onUploadSuccess }) => 
       
       // 1. 向 Product Service 獲取預簽章 URL
       const fileName = `${Date.now()}-${file.name}`;
-      const res = await axios.get('http://localhost:3002/api/products/upload-url', {
+      const res = await axios.get('http://43.167.212.74:3002/api/products/upload-url', {
         params: { fileName },
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
       });

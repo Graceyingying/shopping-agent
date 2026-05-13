@@ -2,10 +2,10 @@ import axios from 'axios';
 
 // 基礎 URL 配置 (開發環境直接指向各微服務端口)
 const SERVICES = {
-  AUTH: 'http://localhost:3001/api',
-  PRODUCT: 'http://localhost:3002/api',
-  ORDER: 'http://localhost:3003/api',
-  PAYMENT: 'http://localhost:3004/api',
+  AUTH: 'http://43.167.212.74:3001/api',
+  PRODUCT: 'http://43.167.212.74:3002/api',
+  ORDER: 'http://43.167.212.74:3003/api',
+  PAYMENT: 'http://43.167.212.74:3004/api',
 };
 
 const client = axios.create({
