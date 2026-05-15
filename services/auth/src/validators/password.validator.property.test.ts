@@ -8,7 +8,7 @@
  */
 
 import * as fc from 'fast-check';
-import { PasswordValidator } from './password.validator';
+import { PasswordValidator } from './password.validator.js';
 
 describe('PasswordValidator - Property Tests', () => {
   describe('Property 11: Password complexity validation', () => {

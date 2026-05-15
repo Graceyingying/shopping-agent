@@ -16,7 +16,7 @@ import {
   sanitizeUrl,
   urlSchema,
   createUrlValidationMiddleware,
-} from './url.validator';
+} from './url.validator.js';
 
 // ─── Unit Tests: validateUrl ──────────────────────────────────────────────────
 

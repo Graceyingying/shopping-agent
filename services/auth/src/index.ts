@@ -7,17 +7,15 @@
 import express from 'express';
 import type { Express, Request, Response, NextFunction } from 'express';
 import cookieParser from 'cookie-parser';
-import { PrismaClient } from '@prisma/client';
 import { connectRedis, disconnectRedis } from '@secure-shopping/shared/cache';
-import { connectMongoDB, disconnectMongoDB } from '@secure-shopping/shared/database';
-import { PasswordHasher } from './utils/password-hasher';
-import { AuthService } from './services/auth.service';
-import { createAuthRouter } from './routes/auth.routes';
-import { sessionActivityMiddleware } from './middleware/session-activity.middleware';
-import { sessionAnomalyMiddleware } from './middleware/session-anomaly.middleware';
+import { connectMongoDB, disconnectMongoDB, prisma } from '@secure-shopping/shared/database';
+import { PasswordHasher } from './utils/password-hasher.js';
+import { AuthService } from './services/auth.service.js';
+import { createAuthRouter } from './routes/auth.routes.js';
+import { sessionActivityMiddleware } from './middleware/session-activity.middleware.js';
+import { sessionAnomalyMiddleware } from './middleware/session-anomaly.middleware.js';
 
-// Initialize Prisma client
-const prisma = new PrismaClient();
+// Services will use the prisma instance imported from shared
 
 // Initialize services
 const passwordHasher = new PasswordHasher();

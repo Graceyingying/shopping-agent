@@ -12,8 +12,8 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
-import { generateCsrfToken, csrfProtection, injectCsrfToken } from './csrf.middleware';
-import { getSession, updateSession } from '../cache/session.manager';
+import { generateCsrfToken, csrfProtection, injectCsrfToken } from './csrf.middleware.js';
+import { getSession, updateSession } from '../cache/session.manager.js';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 

@@ -37,7 +37,7 @@ const getMongoConfig = (): MongoConfig => {
     serverSelectionTimeoutMS: 10000, // 10 seconds
 
     // Compression
-    compressors: ['snappy', 'zlib'],
+    compressors: ['zlib'],
   };
 
   return { url, options };

@@ -76,6 +76,14 @@ export async function sendVerificationEmail(
   token: string
 ): Promise<void> {
   const verifyUrl = `${APP_BASE_URL}/verify-email?token=${encodeURIComponent(token)}`;
+  
+  console.log(`\n[EMAIL_STUB] Verification Email for ${to}:`);
+  console.log(`URL: ${verifyUrl}\n`);
+
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.log('[EMAIL_STUB] SMTP credentials missing, skipping real email send.');
+    return;
+  }
 
   await getTransporter().sendMail({
     from: `"${FROM_NAME}" <${FROM_ADDRESS}>`,
@@ -130,6 +138,14 @@ export async function sendPasswordResetEmail(
   token: string
 ): Promise<void> {
   const resetUrl = `${APP_BASE_URL}/reset-password?token=${encodeURIComponent(token)}`;
+
+  console.log(`\n[EMAIL_STUB] Password Reset Email for ${to}:`);
+  console.log(`URL: ${resetUrl}\n`);
+
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.log('[EMAIL_STUB] SMTP credentials missing, skipping real email send.');
+    return;
+  }
 
   await getTransporter().sendMail({
     from: `"${FROM_NAME}" <${FROM_ADDRESS}>`,

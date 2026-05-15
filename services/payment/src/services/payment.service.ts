@@ -6,7 +6,7 @@
 
 import { PrismaClient, PaymentMethod, PaymentStatus } from '@prisma/client';
 import Stripe from 'stripe';
-import { logAuditEvent } from '../utils/audit-logger';
+import { logAuditEvent } from '../utils/audit-logger.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_mock', {
   apiVersion: '2023-10-16',

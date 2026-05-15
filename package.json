@@ -20,7 +20,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
     "type-check": "tsc --noEmit",
     "clean": "pnpm --recursive clean",
-    "prepare": "husky install",
+    "prepare": "husky install || exit 0",
     "setup:env": "node scripts/setup-env.js"
   },
   "engines": {

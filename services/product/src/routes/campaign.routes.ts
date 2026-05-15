@@ -7,8 +7,8 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { CampaignService } from '../services/campaign.service';
-import { authenticate, requireRole } from '../middleware/auth.middleware';
+import { CampaignService } from '../services/campaign.service.js';
+import { authenticate, requireRole } from '../middleware/auth.middleware.js';
 import { z } from 'zod';
 
 const campaignSchema = z.object({

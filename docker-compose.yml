@@ -1,12 +1,7 @@
 version: '3.8'
 
-# 安全代購網站平台 - Docker Compose 配置
-# 用於本地開發環境
-
 services:
-  # ==================== 資料庫服務 ====================
-
-  # PostgreSQL - 主資料庫
+  # ==================== Databases ====================
   postgres:
     image: postgres:15-alpine
     container_name: shopping-postgres
@@ -15,12 +10,10 @@ services:
       POSTGRES_DB: shopping_platform
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres_dev_password
-      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
     networks:
       - shopping-network
     healthcheck:
@@ -28,14 +21,12 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
 
-  # Redis - 快取和 Session 儲存
   redis:
     image: redis:7-alpine
     container_name: shopping-redis
     restart: unless-stopped
-    command: redis-server --requirepass redis_dev_password --maxmemory 256mb --maxmemory-policy allkeys-lru
+    command: redis-server --requirepass redis_dev_password
     ports:
       - "6379:6379"
     volumes:
@@ -47,9 +38,7 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
-      start_period: 5s
 
-  # MongoDB - 稽核日誌
   mongodb:
     image: mongo:6
     container_name: shopping-mongodb
@@ -62,7 +51,6 @@ services:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
-      - mongodb_config:/data/configdb
     networks:
       - shopping-network
     healthcheck:
@@ -70,11 +58,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
 
-  # ==================== 訊息佇列 ====================
-
-  # RabbitMQ - 訊息中介軟體
+  # ==================== Message Queue ====================
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: shopping-rabbitmq
@@ -82,10 +67,9 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: rabbitmq
       RABBITMQ_DEFAULT_PASS: rabbitmq_dev_password
-      RABBITMQ_DEFAULT_VHOST: /
     ports:
-      - "5672:5672"   # AMQP port
-      - "15672:15672" # Management UI
+      - "5672:5672"
+      - "15672:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     networks:
@@ -95,11 +79,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 30s
 
-  # ==================== 檔案儲存 ====================
-
-  # MinIO - S3 相容的物件儲存
+  # ==================== Storage ====================
   minio:
     image: minio/minio:latest
     container_name: shopping-minio
@@ -109,8 +90,8 @@ services:
       MINIO_ROOT_USER: minio
       MINIO_ROOT_PASSWORD: minio_dev_password
     ports:
-      - "9000:9000"   # API port
-      - "9001:9001"   # Console UI
+      - "9000:9000"
+      - "9001:9001"
     volumes:
       - minio_data:/data
     networks:
@@ -120,11 +101,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
 
-  # ==================== 微服務 ====================
-
-  # 身份驗證服務
+  # ==================== Microservices ====================
   auth-service:
     build:
       context: .
@@ -136,29 +114,19 @@ services:
       PORT: 3001
       DATABASE_URL: postgresql://postgres:postgres_dev_password@postgres:5432/shopping_platform
       REDIS_URL: redis://:redis_dev_password@redis:6379
-      # JWT uses RS256 with PEM key files (keys/ directory is mounted below).
-      # JWT_SECRET / JWT_REFRESH_SECRET are NOT used by the auth service.
       RABBITMQ_URL: amqp://rabbitmq:rabbitmq_dev_password@rabbitmq:5672
-      EMAIL_SERVICE_URL: http://notification-service:3005
+      MONGODB_URL: mongodb://mongo:mongo_dev_password@mongodb:27017/audit_logs?authSource=admin
+      APP_BASE_URL: http://localhost:5173
     ports:
-      - "3001:3001"
+      - "4001:3001"
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
     networks:
       - shopping-network
-    volumes:
-      - ./services/auth:/app/services/auth
-      - /app/services/auth/node_modules
-      - /app/services/auth/dist
-      # Mount RSA key files so the container always uses the same keys
-      - ./services/auth/keys:/app/services/auth/keys:ro
 
-  # 商品服務
   product-service:
     build:
       context: .
@@ -173,29 +141,18 @@ services:
       RABBITMQ_URL: amqp://rabbitmq:rabbitmq_dev_password@rabbitmq:5672
       MINIO_ENDPOINT: minio
       MINIO_PORT: 9000
-      MINIO_ACCESS_KEY: minio
-      MINIO_SECRET_KEY: minio_dev_password
-      MINIO_USE_SSL: false
-      MINIO_BUCKET: product-images
+      MONGODB_URL: mongodb://mongo:mongo_dev_password@mongodb:27017/audit_logs?authSource=admin
     ports:
-      - "3002:3002"
+      - "4002:3002"
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      minio:
-        condition: service_healthy
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      minio: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
     networks:
       - shopping-network
-    volumes:
-      - ./services/product:/app/services/product
-      - /app/services/product/node_modules
-      - /app/services/product/dist
 
-  # 訂單服務
   order-service:
     build:
       context: .
@@ -208,25 +165,17 @@ services:
       DATABASE_URL: postgresql://postgres:postgres_dev_password@postgres:5432/shopping_platform
       REDIS_URL: redis://:redis_dev_password@redis:6379
       RABBITMQ_URL: amqp://rabbitmq:rabbitmq_dev_password@rabbitmq:5672
-      PRODUCT_SERVICE_URL: http://product-service:3002
-      PAYMENT_SERVICE_URL: http://payment-service:3004
+      MONGODB_URL: mongodb://mongo:mongo_dev_password@mongodb:27017/audit_logs?authSource=admin
     ports:
-      - "3003:3003"
+      - "4003:3003"
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
     networks:
       - shopping-network
-    volumes:
-      - ./services/order:/app/services/order
-      - /app/services/order/node_modules
-      - /app/services/order/dist
 
-  # 付款服務
   payment-service:
     build:
       context: .
@@ -239,42 +188,17 @@ services:
       DATABASE_URL: postgresql://postgres:postgres_dev_password@postgres:5432/shopping_platform
       REDIS_URL: redis://:redis_dev_password@redis:6379
       RABBITMQ_URL: amqp://rabbitmq:rabbitmq_dev_password@rabbitmq:5672
-      # Stripe
-      STRIPE_SECRET_KEY: sk_test_your_stripe_test_key
-      STRIPE_WEBHOOK_SECRET: whsec_your_stripe_webhook_secret
-      # PayPal
-      PAYPAL_CLIENT_ID: your_paypal_sandbox_client_id
-      PAYPAL_CLIENT_SECRET: your_paypal_sandbox_client_secret
-      PAYPAL_MODE: sandbox
-      # ECPay
-      ECPAY_MERCHANT_ID: your_ecpay_test_merchant_id
-      ECPAY_HASH_KEY: your_ecpay_test_hash_key
-      ECPAY_HASH_IV: your_ecpay_test_hash_iv
-      # NewebPay
-      NEWEBPAY_MERCHANT_ID: your_newebpay_test_merchant_id
-      NEWEBPAY_HASH_KEY: your_newebpay_test_hash_key
-      NEWEBPAY_HASH_IV: your_newebpay_test_hash_iv
-      # LINE Pay
-      LINEPAY_CHANNEL_ID: your_linepay_sandbox_channel_id
-      LINEPAY_CHANNEL_SECRET: your_linepay_sandbox_channel_secret
-      LINEPAY_ENV: sandbox
+      MONGODB_URL: mongodb://mongo:mongo_dev_password@mongodb:27017/audit_logs?authSource=admin
     ports:
-      - "3004:3004"
+      - "4004:3004"
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
     networks:
       - shopping-network
-    volumes:
-      - ./services/payment:/app/services/payment
-      - /app/services/payment/node_modules
-      - /app/services/payment/dist
 
-  # 通知服務
   notification-service:
     build:
       context: .
@@ -285,29 +209,13 @@ services:
       NODE_ENV: development
       PORT: 3005
       RABBITMQ_URL: amqp://rabbitmq:rabbitmq_dev_password@rabbitmq:5672
-      # Email configuration (SendGrid example)
-      EMAIL_PROVIDER: sendgrid
-      SENDGRID_API_KEY: your_sendgrid_api_key
-      EMAIL_FROM: noreply@shopping-platform.com
-      EMAIL_FROM_NAME: Shopping Platform
-      # SMTP fallback
-      SMTP_HOST: smtp.mailtrap.io
-      SMTP_PORT: 2525
-      SMTP_USER: your_mailtrap_user
-      SMTP_PASS: your_mailtrap_password
     ports:
-      - "3005:3005"
+      - "4005:3005"
     depends_on:
-      rabbitmq:
-        condition: service_healthy
+      rabbitmq: { condition: service_healthy }
     networks:
       - shopping-network
-    volumes:
-      - ./services/notification:/app/services/notification
-      - /app/services/notification/node_modules
-      - /app/services/notification/dist
 
-  # 稽核日誌服務
   audit-service:
     build:
       context: .
@@ -320,22 +228,14 @@ services:
       MONGODB_URL: mongodb://mongo:mongo_dev_password@mongodb:27017/audit_logs?authSource=admin
       RABBITMQ_URL: amqp://rabbitmq:rabbitmq_dev_password@rabbitmq:5672
     ports:
-      - "3006:3006"
+      - "4006:3006"
     depends_on:
-      mongodb:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+      mongodb: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
     networks:
       - shopping-network
-    volumes:
-      - ./services/audit:/app/services/audit
-      - /app/services/audit/node_modules
-      - /app/services/audit/dist
 
-  # ==================== API 閘道 ====================
-
-  # Nginx - API Gateway (簡化版)
+  # ==================== Gateway ====================
   nginx:
     image: nginx:alpine
     container_name: shopping-nginx
@@ -355,18 +255,11 @@ services:
       - audit-service
     networks:
       - shopping-network
-    healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
 
-  # 前端應用程式
   web:
     build:
-      context: ./apps/web
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/web/Dockerfile
     container_name: shopping-web
     restart: unless-stopped
     ports:
@@ -376,7 +269,6 @@ services:
     networks:
       - shopping-network
 
-# ==================== 網路配置 ====================
 networks:
   shopping-network:
     driver: bridge
@@ -384,17 +276,10 @@ networks:
       config:
         - subnet: 172.20.0.0/16
 
-# ==================== Volume 配置 ====================
 volumes:
   postgres_data:
-    driver: local
   redis_data:
-    driver: local
   mongodb_data:
-    driver: local
   mongodb_config:
-    driver: local
   rabbitmq_data:
-    driver: local
   minio_data:
-    driver: local

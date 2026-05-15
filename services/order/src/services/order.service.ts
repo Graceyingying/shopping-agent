@@ -14,9 +14,9 @@
  */
 
 import { PrismaClient, Prisma } from '@prisma/client';
-import { generateOrderNumber } from '../utils/order-number';
-import { isValidTransition, getAllowedTransitions, STATUS_LABELS } from '../utils/order-status-machine';
-import { logAuditEvent } from '../utils/audit-logger';
+import { generateOrderNumber } from '../utils/order-number.js';
+import { isValidTransition, getAllowedTransitions, STATUS_LABELS } from '../utils/order-status-machine.js';
+import { logAuditEvent } from '../utils/audit-logger.js';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 

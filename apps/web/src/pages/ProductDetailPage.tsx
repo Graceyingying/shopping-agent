@@ -12,14 +12,33 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ onAddToCar
   const [selectedSize, setSelectedSize] = useState('');
 
   useEffect(() => {
-    // 模擬獲取商品數據
+    // 優先從 localStorage 尋找模擬數據
+    const savedProducts = localStorage.getItem('mockProducts');
+    if (savedProducts) {
+      const parsed = JSON.parse(savedProducts);
+      const found = parsed.find((p: any) => p.id === id);
+      
+      if (found) {
+        setProduct({
+          ...found,
+          price: typeof found.price === 'string' ? Number(found.price.replace(/[^0-9]/g, '')) : found.price,
+          images: found.images && found.images.length > 0 ? found.images : (found.image ? [found.image] : [
+            'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=800&auto=format&fit=crop'
+          ]),
+          sizes: found.sizes && found.sizes.length > 0 ? found.sizes : ['S', 'M', 'L', 'XL'],
+          shippingInfo: found.shippingInfo || '此為日本代購預購商品，預計 7-14 個工作天出貨。'
+        });
+        return;
+      }
+    }
+
+    // 如果找不到，才顯示預設數據
     setProduct({
       id,
       name: 'LOGO PRINT OVERSIZED SWEATSHIRT',
       price: 2280,
       description: '這是一款高品質的重磅水洗大學 T，採用寬鬆剪裁設計。正面帶有品牌經典飛機標誌絲網印刷，質感細膩且耐穿。',
       images: [
-        'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=800&auto=format&fit=crop',
         'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=800&auto=format&fit=crop'
       ],
       sizes: ['S', 'M', 'L', 'XL'],
@@ -69,7 +88,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ onAddToCar
         </div>
 
         <button 
-          onClick={() => onAddToCart(product)}
+          onClick={() => {
+            if (product.sizes && product.sizes.length > 0 && !selectedSize) {
+              alert('請先選擇一個尺碼 / PLEASE SELECT A SIZE');
+              return;
+            }
+            onAddToCart({ ...product, selectedSize });
+          }}
           className="btn-primary" 
           style={{ width: '100%', padding: '20px', borderRadius: '0', fontSize: '1rem', fontWeight: 700, marginBottom: '40px' }}
         >

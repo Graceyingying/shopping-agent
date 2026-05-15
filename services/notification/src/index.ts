@@ -1,6 +1,6 @@
 import express from 'express';
 import type { Express, Request, Response } from 'express';
-import { NotificationService } from './services/notification.service';
+import { NotificationService } from './services/notification.service.js';
 
 const app: Express = express();
 app.use(express.json());

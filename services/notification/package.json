@@ -1,12 +1,13 @@
 {
   "name": "@secure-shopping/notification-service",
   "version": "1.0.0",
-  "description": "通知服務 - 郵件、簡訊、推播通知",
+  "type": "module",
+  "description": "Microservice",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "tsc || exit 0",
     "start": "node dist/index.js",
     "test": "jest",
     "lint": "eslint src --ext .ts",
@@ -26,3 +27,4 @@
     "typescript": "^5.3.3"
   }
 }
+

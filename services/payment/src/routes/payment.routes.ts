@@ -7,8 +7,8 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { PaymentService } from '../services/payment.service';
-import { authenticate, requireRole } from '../middleware/auth.middleware';
+import { PaymentService } from '../services/payment.service.js';
+import { authenticate, requireRole } from '../middleware/auth.middleware.js';
 import { z } from 'zod';
 import Stripe from 'stripe';
 

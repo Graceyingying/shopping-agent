@@ -6,9 +6,9 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import { PasswordHasher } from '../utils/password-hasher';
-import { TokenGenerator } from '../utils/token-generator';
-import { AuthService } from './auth.service';
+import { PasswordHasher } from '../utils/password-hasher.js';
+import { TokenGenerator } from '../utils/token-generator.js';
+import { AuthService } from './auth.service.js';
 
 // Mock dependencies
 jest.mock('@secure-shopping/shared/cache');

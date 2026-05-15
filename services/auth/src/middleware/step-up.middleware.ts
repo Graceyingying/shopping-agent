@@ -30,8 +30,8 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
-import { validateStepUpToken } from '../utils/step-up-token';
-import { logStepUpTokenUsed, logAuditEvent } from '../utils/audit-logger';
+import { validateStepUpToken } from '../utils/step-up-token.js';
+import { logStepUpTokenUsed, logAuditEvent } from '../utils/audit-logger.js';
 
 /**
  * Header name used to pass the step-up token

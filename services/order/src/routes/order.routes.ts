@@ -7,9 +7,9 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { OrderService } from '../services/order.service';
-import { clearCart } from '../services/cart.service';
-import { authenticate, requireRole } from '../middleware/auth.middleware';
+import { OrderService } from '../services/order.service.js';
+import { clearCart } from '../services/cart.service.js';
+import { authenticate, requireRole } from '../middleware/auth.middleware.js';
 import { z } from 'zod';
 
 const createOrderSchema = z.object({

@@ -15,7 +15,7 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
-import { getRedisClient, isRedisConnected } from '../cache/redis.client';
+import { getRedisClient, isRedisConnected } from '../cache/redis.client.js';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 

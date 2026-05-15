@@ -13,7 +13,7 @@ COPY pnpm-lock.yaml* ./
 RUN npm install -g pnpm
 
 # Copy workspace configuration
-COPY pnpm-workspace.yaml ./
+COPY pnpm-workspace.yaml tsconfig.json ./
 
 # Copy shared packages
 COPY packages ./packages
@@ -22,7 +22,8 @@ COPY packages ./packages
 COPY services/audit ./services/audit
 
 # Install dependencies
-RUN pnpm install --frozen-lockfile
+RUN apk add --no-cache openssl
+RUN pnpm install --no-frozen-lockfile
 
 # Build the service
 WORKDIR /app/services/audit
@@ -55,7 +56,8 @@ COPY --chown=nodejs:nodejs --from=builder /app/services/audit/dist ./services/au
 COPY --chown=nodejs:nodejs --from=builder /app/services/audit/package.json ./services/audit/
 
 # Install production dependencies only
-RUN pnpm install --prod --frozen-lockfile
+RUN apk add --no-cache openssl
+RUN pnpm install --prod --no-frozen-lockfile
 
 # Switch to non-root user
 USER nodejs

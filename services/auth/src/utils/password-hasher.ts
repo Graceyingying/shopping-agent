@@ -5,7 +5,7 @@
  * Requirement 6.4: Hash password using bcrypt with cost factor 12
  */
 
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 
 /**
  * Bcrypt cost factor (number of rounds)

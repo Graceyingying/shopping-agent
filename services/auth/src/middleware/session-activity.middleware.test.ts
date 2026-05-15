@@ -3,7 +3,7 @@
  */
 
 import { Request, Response, NextFunction } from 'express';
-import { sessionActivityMiddleware } from './session-activity.middleware';
+import { sessionActivityMiddleware } from './session-activity.middleware.js';
 import { updateSessionActivity } from '@secure-shopping/shared/cache';
 
 // Mock the session manager

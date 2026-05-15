@@ -17,7 +17,7 @@ import {
   containsJavaScript,
   sanitizeInput,
   htmlSanitizationMiddleware,
-} from './html.sanitizer';
+} from './html.sanitizer.js';
 
 // ─── Unit Tests ───────────────────────────────────────────────────────────────
 

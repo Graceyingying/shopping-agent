@@ -4,7 +4,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import * as bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -26,7 +26,7 @@ async function main() {
   // 建立測試使用者
   console.log('👤 建立測試使用者...');
 
-  const passwordHash = await bcrypt.hash('SecurePass123!', 12);
+  const passwordHash = await bcrypt.hash('X=s/tTy5350', 12);
 
   const buyer1 = await prisma.user.create({
     data: {
@@ -71,7 +71,7 @@ async function main() {
   const admin = await prisma.user.create({
     data: {
       email: 'admin@example.com',
-      passwordHash,
+      passwordHash: passwordHash,
       name: '系統管理員',
       role: 'admin',
       emailVerified: true,
@@ -314,7 +314,7 @@ async function main() {
   console.log(`   - 行程檔期: ${2} 個`);
   console.log(`   - 商品: ${products.length} 個`);
   console.log(`   - 訂單: ${2} 個`);
-  console.log('\n🔑 測試帳號密碼: SecurePass123!');
+  console.log('\n🔑 測試帳號密碼: X=s/tTy5350');
   console.log('   - buyer1@example.com (買家)');
   console.log('   - buyer2@example.com (買家)');
   console.log('   - seller1@example.com (賣家)');

@@ -13,11 +13,11 @@ jest.mock('@secure-shopping/shared/database', () => ({
 import request from 'supertest';
 import { Express } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { PasswordHasher } from '../utils/password-hasher';
-import { TokenGenerator } from '../utils/token-generator';
-import { AuthService } from '../services/auth.service';
+import { PasswordHasher } from '../utils/password-hasher.js';
+import { TokenGenerator } from '../utils/token-generator.js';
+import { AuthService } from '../services/auth.service.js';
 import express from 'express';
-import { createAuthRouter } from './auth.routes';
+import { createAuthRouter } from './auth.routes.js';
 
 // Mock dependencies
 jest.mock('@secure-shopping/shared/cache', () => ({

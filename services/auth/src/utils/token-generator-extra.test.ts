@@ -5,7 +5,7 @@
  * that are not covered in the main token-generator.test.ts
  */
 
-import { TokenGenerator } from './token-generator';
+import { TokenGenerator } from './token-generator.js';
 import jwt from 'jsonwebtoken';
 
 describe('TokenGenerator - Additional Coverage', () => {

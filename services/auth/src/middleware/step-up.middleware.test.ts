@@ -35,8 +35,8 @@ jest.mock('@secure-shopping/shared/database', () => ({
   }),
 }));
 
-import { requireStepUp, STEP_UP_TOKEN_HEADER } from './step-up.middleware';
-import { AuthenticatedUser } from './authorization.middleware';
+import { requireStepUp, STEP_UP_TOKEN_HEADER } from './step-up.middleware.js';
+import { AuthenticatedUser } from './authorization.middleware.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

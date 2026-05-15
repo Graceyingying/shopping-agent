@@ -8,7 +8,7 @@
  */
 
 import * as fc from 'fast-check';
-import { EmailValidator } from './email.validator';
+import { EmailValidator } from './email.validator.js';
 
 describe('EmailValidator - Property Tests', () => {
   describe('Property 10: Email validation', () => {

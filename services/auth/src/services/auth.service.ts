@@ -4,17 +4,17 @@
  * Handles user registration, login, and authentication logic
  */
 
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@secure-shopping/shared/database';
 import crypto from 'crypto';
-import { EmailValidator } from '../validators/email.validator';
-import { PasswordValidator } from '../validators/password.validator';
-import { PasswordHasher } from '../utils/password-hasher';
-import { TokenGenerator } from '../utils/token-generator';
+import { EmailValidator } from '../validators/email.validator.js';
+import { PasswordValidator } from '../validators/password.validator.js';
+import { PasswordHasher } from '../utils/password-hasher.js';
+import { TokenGenerator } from '../utils/token-generator.js';
 import { createSession, deleteSession, deleteUserSessions } from '@secure-shopping/shared/cache';
-import { logLoginSuccess, logLoginFailure, logAccountLocked, logTokenRefresh, logTokenRefreshFailure, logLogout, logPasswordResetRequest, logPasswordResetSuccess, logPasswordResetFailure, logReAuthSuccess, logReAuthFailure } from '../utils/audit-logger';
-import { addToBlacklist, isBlacklisted } from '../utils/token-blacklist';
-import { createStepUpToken } from '../utils/step-up-token';
-import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/email.service';
+import { logLoginSuccess, logLoginFailure, logAccountLocked, logTokenRefresh, logTokenRefreshFailure, logLogout, logPasswordResetRequest, logPasswordResetSuccess, logPasswordResetFailure, logReAuthSuccess, logReAuthFailure } from '../utils/audit-logger.js';
+import { addToBlacklist, isBlacklisted } from '../utils/token-blacklist.js';
+import { createStepUpToken } from '../utils/step-up-token.js';
+import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/email.service.js';
 
 export interface RegisterRequest {
   email: string;

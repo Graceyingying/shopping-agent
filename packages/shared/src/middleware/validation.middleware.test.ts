@@ -12,7 +12,7 @@ import type { Request, Response, NextFunction } from 'express';
 import {
   validateRequest,
   type ValidationErrorResponse,
-} from './validation.middleware';
+} from './validation.middleware.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

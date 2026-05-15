@@ -5,7 +5,7 @@
  * Task 3.3.1: Test JWT Token generation and verification
  */
 
-import { TokenGenerator, JWTPayload } from './token-generator';
+import { TokenGenerator, JWTPayload } from './token-generator.js';
 import jwt from 'jsonwebtoken';
 
 describe('TokenGenerator', () => {

@@ -9,9 +9,9 @@
 
 import request from 'supertest';
 import express, { Express } from 'express';
-import { AuthService } from '../services/auth.service';
-import { PasswordHasher } from '../utils/password-hasher';
-import { createAuthRouter } from './auth.routes';
+import { AuthService } from '../services/auth.service.js';
+import { PasswordHasher } from '../utils/password-hasher.js';
+import { createAuthRouter } from './auth.routes.js';
 import cookieParser from 'cookie-parser';
 
 // ─── Mock bcrypt (avoids native module compilation issues in CI) ──────────────

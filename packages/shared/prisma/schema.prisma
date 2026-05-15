@@ -2,8 +2,9 @@
 // 安全代購網站平台資料庫 Schema
 
 generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+  // output   = "../node_modules/.prisma/client"
 }
 
 datasource db {
@@ -132,7 +133,7 @@ model Order {
   agentFee              Decimal       @default(0) @map("agent_fee") @db.Decimal(10, 2)
   domesticShippingFee   Decimal       @default(0) @map("domestic_shipping_fee") @db.Decimal(10, 2)
   // totalAmount is a GENERATED ALWAYS AS stored column: itemsAmount + agentFee + domesticShippingFee
-  totalAmount           Decimal       @map("total_amount") @db.Decimal(10, 2) @default(dbgenerated("(items_amount + agent_fee + domestic_shipping_fee)"))
+  totalAmount           Decimal       @map("total_amount") @db.Decimal(10, 2) // @default(dbgenerated("(items_amount + agent_fee + domestic_shipping_fee)"))
   status                OrderStatus   @default(pending_payment)
   paymentStatus         PaymentStatus @default(pending) @map("payment_status")
   shippingAddress       Json          @map("shipping_address") @db.JsonB

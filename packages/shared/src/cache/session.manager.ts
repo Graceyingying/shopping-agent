@@ -7,7 +7,7 @@
  * - Session validation and security
  */
 
-import { getRedisClient } from './redis.client';
+import { getRedisClient } from './redis.client.js';
 import { randomBytes } from 'crypto';
 
 /**

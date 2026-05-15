@@ -11,7 +11,7 @@ export {
   checkRedisHealth,
   isRedisConnected,
   type RedisClientType,
-} from './redis.client';
+} from './redis.client.js';
 
 export {
   createSession,
@@ -29,4 +29,4 @@ export {
   generateCsrfToken,
   getSessionConfig,
   type SessionData,
-} from './session.manager';
+} from './session.manager.js';

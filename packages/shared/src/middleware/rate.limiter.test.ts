@@ -23,8 +23,8 @@ import {
   logRateLimitedRequest,
   RATE_LIMIT_CONFIG,
   type AuthenticatedRequest,
-} from './rate.limiter';
-import { getRedisClient, isRedisConnected } from '../cache/redis.client';
+} from './rate.limiter.js';
+import { getRedisClient, isRedisConnected } from '../cache/redis.client.js';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 

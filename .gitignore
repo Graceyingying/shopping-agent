@@ -9,7 +9,7 @@ build/
 *.tsbuildinfo
 
 # Environment variables
-.env
+.env*
 .env.local
 .env.development.local
 .env.test.local
@@ -51,17 +51,8 @@ prisma/migrations/
 *.js.map
 *.d.ts.map
 
-# JWT RSA Keys
-# Development keys (keys/*.pem) are intentionally tracked in git — they are
-# used only for local development and CI. The Dockerfile copies them into the
-# image for the dev/test build stage.
-#
-# PRODUCTION: Do NOT commit production keys. Inject them via:
-#   - Docker secret:  docker secret create jwt_private_key ./prod-private.pem
-#   - K8s secret:     kubectl create secret generic jwt-keys --from-file=...
-#   - AWS Secrets Manager / HashiCorp Vault
-#
-# Uncomment the lines below to exclude keys from git in production branches:
-# keys/
-# *.pem
-# *.key
+# JWT RSA Keys - STRICT EXCLUSION
+# Do NOT commit keys to version control.
+keys/
+*.pem
+*.key

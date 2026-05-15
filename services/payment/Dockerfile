@@ -13,7 +13,7 @@ COPY pnpm-lock.yaml* ./
 RUN npm install -g pnpm
 
 # Copy workspace configuration
-COPY pnpm-workspace.yaml ./
+COPY pnpm-workspace.yaml tsconfig.json ./
 
 # Copy shared packages
 COPY packages ./packages
@@ -21,8 +21,10 @@ COPY packages ./packages
 # Copy service source
 COPY services/payment ./services/payment
 
-# Install dependencies
-RUN pnpm install --frozen-lockfile
+# Install dependencies and openssl for Prisma
+RUN apk add --no-cache openssl
+RUN pnpm install --no-frozen-lockfile
+
 
 # Build the service
 WORKDIR /app/services/payment
@@ -32,7 +34,7 @@ RUN pnpm run build
 FROM node:20-alpine AS production
 
 # Install dumb-init for proper signal handling
-RUN apk add --no-cache dumb-init
+RUN apk add --no-cache dumb-init openssl
 
 # Create non-root user
 RUN addgroup -g 1001 -S nodejs && \
@@ -55,7 +57,7 @@ COPY --chown=nodejs:nodejs --from=builder /app/services/payment/dist ./services/
 COPY --chown=nodejs:nodejs --from=builder /app/services/payment/package.json ./services/payment/
 
 # Install production dependencies only
-RUN pnpm install --prod --frozen-lockfile
+RUN pnpm install --prod --no-frozen-lockfile
 
 # Switch to non-root user
 USER nodejs

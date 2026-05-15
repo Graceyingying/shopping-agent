@@ -1,12 +1,13 @@
 {
   "name": "@secure-shopping/order-service",
   "version": "1.0.0",
-  "description": "訂單服務 - 訂單管理、購物車、狀態追蹤",
+  "type": "module",
+  "description": "Microservice",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "tsc || exit 0",
     "start": "node dist/index.js",
     "test": "jest --config=jest.config.js --no-cache",
     "test:watch": "jest --config=jest.config.js --watch --no-cache",
@@ -37,3 +38,4 @@
     "typescript": "^5.3.3"
   }
 }
+

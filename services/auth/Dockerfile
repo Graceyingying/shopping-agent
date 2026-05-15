@@ -13,7 +13,7 @@ COPY pnpm-lock.yaml* ./
 RUN npm install -g pnpm
 
 # Copy workspace configuration
-COPY pnpm-workspace.yaml ./
+COPY pnpm-workspace.yaml tsconfig.json ./
 
 # Copy shared packages
 COPY packages ./packages
@@ -21,8 +21,10 @@ COPY packages ./packages
 # Copy service source
 COPY services/auth ./services/auth
 
-# Install dependencies
-RUN pnpm install --frozen-lockfile
+# Install dependencies and openssl for Prisma
+RUN apk add --no-cache openssl
+RUN pnpm install --no-frozen-lockfile
+
 
 # Build the service
 WORKDIR /app/services/auth
@@ -31,8 +33,8 @@ RUN pnpm run build
 # Stage 2: Production stage
 FROM node:20-alpine AS production
 
-# Install dumb-init for proper signal handling
-RUN apk add --no-cache dumb-init
+# Install dumb-init and openssl for proper signal handling and Prisma support
+RUN apk add --no-cache dumb-init openssl
 
 # Create non-root user
 RUN addgroup -g 1001 -S nodejs && \
@@ -53,13 +55,13 @@ RUN npm install -g pnpm
 COPY --chown=nodejs:nodejs --from=builder /app/packages ./packages
 COPY --chown=nodejs:nodejs --from=builder /app/services/auth/dist ./services/auth/dist
 COPY --chown=nodejs:nodejs --from=builder /app/services/auth/package.json ./services/auth/
-# Copy RSA key files — required for JWT signing/verification (RS256)
+# Copy RSA key files ??required for JWT signing/verification (RS256)
 # In production, mount these via a secret manager (AWS Secrets Manager / K8s Secret)
 # rather than baking them into the image.
 COPY --chown=nodejs:nodejs --from=builder /app/services/auth/keys ./services/auth/keys
 
 # Install production dependencies only
-RUN pnpm install --prod --frozen-lockfile
+RUN pnpm install --prod --no-frozen-lockfile
 
 # Switch to non-root user
 USER nodejs

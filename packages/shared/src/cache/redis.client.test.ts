@@ -10,7 +10,7 @@ import {
   getRedisClient,
   checkRedisHealth,
   isRedisConnected,
-} from './redis.client';
+} from './redis.client.js';
 
 describe('Redis Client', () => {
   describe('Connection Management', () => {

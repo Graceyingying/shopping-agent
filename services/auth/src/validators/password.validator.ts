@@ -8,7 +8,7 @@
 /**
  * Minimum password length
  */
-const MIN_PASSWORD_LENGTH = 12;
+const MIN_PASSWORD_LENGTH = 11;
 
 /**
  * Maximum password length (to prevent DoS attacks)

@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import { PrismaClient } from '@prisma/client';
 import { connectRedis, disconnectRedis } from '@secure-shopping/shared/cache';
 import { connectMongoDB, disconnectMongoDB } from '@secure-shopping/shared/database';
-import { createPaymentRouter } from './routes/payment.routes';
+import { createPaymentRouter } from './routes/payment.routes.js';
 
 const prisma = new PrismaClient();
 const app: Express = express();

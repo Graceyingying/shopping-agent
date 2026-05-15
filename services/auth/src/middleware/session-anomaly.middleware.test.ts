@@ -7,9 +7,9 @@
  */
 
 import { Request, Response, NextFunction } from 'express';
-import { sessionAnomalyMiddleware } from './session-anomaly.middleware';
+import { sessionAnomalyMiddleware } from './session-anomaly.middleware.js';
 import { getSession } from '@secure-shopping/shared/cache';
-import { logAuditEvent } from '../utils/audit-logger';
+import { logAuditEvent } from '../utils/audit-logger.js';
 
 // Mock dependencies
 jest.mock('@secure-shopping/shared/cache', () => ({

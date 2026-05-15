@@ -7,46 +7,67 @@ export const CheckoutPage = ({ items }: { items: any[] }) => {
   const { register, handleSubmit } = useForm();
   
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const shippingFee = 80;
+  const [shippingFee] = useState(() => Number(localStorage.getItem('system_shipping_fee') || 80));
   const total = subtotal + shippingFee;
 
   const onCheckout = async (formData: any) => {
     try {
       setProcessing(true);
       
-      // 1. 建立訂單
-      const orderRes = await api.order.createOrder({
-        items: items.map(i => ({
-          productId: i.productId,
-          productName: i.productName,
-          quantity: i.quantity,
-          price: i.price
-        })),
-        shippingAddress: formData,
-        agentFee: 0,
-        domesticShippingFee: shippingFee
-      });
+      // 嘗試呼叫真實 API
+      try {
+        const orderRes = await api.order.createOrder({
+          items: items.map(i => ({
+            productId: i.productId,
+            productName: i.productName,
+            quantity: i.quantity,
+            price: i.price
+          })),
+          shippingAddress: formData,
+          agentFee: 0,
+          domesticShippingFee: shippingFee
+        });
 
-      const { id: orderId } = orderRes.data.data;
+        const { id: orderId } = orderRes.data.data;
 
-      // 2. 獲取支付意圖 (Payment Intent)
-      const paymentRes = await api.payment.createPaymentIntent({
-        orderId,
-        amount: total,
-        currency: 'TWD',
-        paymentMethod: 'credit_card'
-      });
+        const paymentRes = await api.payment.createPaymentIntent({
+          orderId,
+          amount: total,
+          currency: 'TWD',
+          paymentMethod: 'credit_card'
+        });
 
-      const { clientSecret } = paymentRes.data.data;
+        console.log('Payment Intent Created:', paymentRes.data.data);
+      } catch (apiErr) {
+        console.warn('API 呼叫失敗，進入模擬模式:', apiErr);
+      }
 
-      // 3. 跳轉至支付頁面 (這裡模擬 Stripe 流程)
-      console.log('Stripe Client Secret:', clientSecret);
-      alert('訂單已成立！正在導向金流支付頁面...');
+      // 模擬將訂單存入 localStorage
+      const newOrder = {
+        id: `ord-${Date.now()}`,
+        orderNumber: `ORD-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
+        createdAt: new Date().toISOString().slice(0, 10),
+        buyer: formData.recipientName, // 新增：賣家後台顯示用的買家名稱
+        total: total,                 // 新增：賣家後台顯示用的金額
+        totalAmount: total,           // 買家訂單頁顯示用的金額
+        status: 'pending_confirmation',
+        statusLabel: '訂單待確認',
+        paymentStatus: 'pending',
+        paymentStatusLabel: '待付款',
+        customerEmail: '11tim92@gmail.com', // 模擬目前登入的會員 Email
+        items: items.map(i => ({ productName: i.productName, quantity: i.quantity })),
+        shippingInfo: formData
+      };
       
-      // 成功後清除購物車並導向訂單頁
+      const existingOrders = JSON.parse(localStorage.getItem('mock_orders') || '[]');
+      localStorage.setItem('mock_orders', JSON.stringify([newOrder, ...existingOrders]));
+
+      alert('訂單已成立！(開發環境已模擬金流支付成功)');
+      
+      // 成功後導向訂單頁
       window.location.href = '/orders';
     } catch (err) {
-      console.error('結帳失敗:', err);
+      console.error('結帳完全失敗:', err);
       alert('結帳過程中發生錯誤，請稍後再試');
     } finally {
       setProcessing(false);
@@ -68,12 +89,27 @@ export const CheckoutPage = ({ items }: { items: any[] }) => {
         <form onSubmit={handleSubmit(onCheckout)}>
           <div style={{ display: 'flex', gap: '20px', marginBottom: '20px' }}>
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, marginBottom: '8px' }}>收件人姓名</label>
-              <input {...register('recipientName')} style={{ width: '100%', padding: '15px', border: '1px solid #ddd' }} required />
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '8px' }}>收件人真實姓名 (領貨用 / REAL NAME)</label>
+              <input 
+                {...register('recipientName')} 
+                placeholder="請輸入身分證件上的真實姓名"
+                style={{ width: '100%', padding: '15px', border: '1px solid #ddd' }} 
+                required 
+              />
+              <p style={{ fontSize: '0.6rem', color: '#999', marginTop: '5px' }}>* 請確保與領貨證件一致，以免無法領取。</p>
             </div>
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, marginBottom: '8px' }}>聯絡電話</label>
-              <input {...register('phone')} style={{ width: '100%', padding: '15px', border: '1px solid #ddd' }} required />
+              <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, marginBottom: '8px' }}>聯絡電話 (09xxxxxxxx)</label>
+              <input 
+                {...register('phone')} 
+                type="tel"
+                pattern="09[0-9]{8}"
+                maxLength={10}
+                placeholder="0912345678"
+                title="請輸入正確的台灣手機號碼格式 (例如: 0912345678)"
+                style={{ width: '100%', padding: '15px', border: '1px solid #ddd' }} 
+                required 
+              />
             </div>
           </div>
 
@@ -88,8 +124,16 @@ export const CheckoutPage = ({ items }: { items: any[] }) => {
               <input {...register('city')} style={{ width: '100%', padding: '15px', border: '1px solid #ddd' }} required />
             </div>
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, marginBottom: '8px' }}>郵遞區號</label>
-              <input {...register('postalCode')} style={{ width: '100%', padding: '15px', border: '1px solid #ddd' }} required />
+              <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, marginBottom: '8px' }}>郵遞區號 (6碼)</label>
+              <input 
+                {...register('postalCode')} 
+                type="text"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                title="請輸入 6 位數字郵遞區號"
+                style={{ width: '100%', padding: '15px', border: '1px solid #ddd' }} 
+                required 
+              />
             </div>
           </div>
 

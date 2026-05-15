@@ -13,7 +13,7 @@ COPY pnpm-lock.yaml* ./
 RUN npm install -g pnpm
 
 # Copy workspace configuration
-COPY pnpm-workspace.yaml ./
+COPY pnpm-workspace.yaml tsconfig.json ./
 
 # Copy shared packages
 COPY packages ./packages
@@ -22,7 +22,8 @@ COPY packages ./packages
 COPY services/notification ./services/notification
 
 # Install dependencies
-RUN pnpm install --frozen-lockfile
+RUN apk add --no-cache openssl
+RUN pnpm install --no-frozen-lockfile
 
 # Build the service
 WORKDIR /app/services/notification
@@ -55,7 +56,8 @@ COPY --chown=nodejs:nodejs --from=builder /app/services/notification/dist ./serv
 COPY --chown=nodejs:nodejs --from=builder /app/services/notification/package.json ./services/notification/
 
 # Install production dependencies only
-RUN pnpm install --prod --frozen-lockfile
+RUN apk add --no-cache openssl
+RUN pnpm install --prod --no-frozen-lockfile
 
 # Switch to non-root user
 USER nodejs

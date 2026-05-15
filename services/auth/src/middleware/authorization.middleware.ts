@@ -19,9 +19,9 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
-import { TokenGenerator } from '../utils/token-generator';
-import type { JWTPayload } from '../utils/token-generator';
-import { logAuditEvent } from '../utils/audit-logger';
+import { TokenGenerator } from '../utils/token-generator.js';
+import type { JWTPayload } from '../utils/token-generator.js';
+import { logAuditEvent } from '../utils/audit-logger.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

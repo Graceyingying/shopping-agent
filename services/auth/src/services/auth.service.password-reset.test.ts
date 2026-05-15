@@ -18,8 +18,8 @@ jest.mock('../utils/email.service', () => ({
 
 import crypto from 'crypto';
 import { PrismaClient } from '@prisma/client';
-import { AuthService } from './auth.service';
-import { PasswordHasher } from '../utils/password-hasher';
+import { AuthService } from './auth.service.js';
+import { PasswordHasher } from '../utils/password-hasher.js';
 
 // Mock shared cache module
 jest.mock('@secure-shopping/shared/cache', () => ({

@@ -10,9 +10,9 @@
 import request from 'supertest';
 import express, { Express } from 'express';
 import cookieParser from 'cookie-parser';
-import { AuthService } from '../services/auth.service';
-import { PasswordHasher } from '../utils/password-hasher';
-import { createAuthRouter } from './auth.routes';
+import { AuthService } from '../services/auth.service.js';
+import { PasswordHasher } from '../utils/password-hasher.js';
+import { createAuthRouter } from './auth.routes.js';
 
 // ─── Mock bcrypt ──────────────────────────────────────────────────────────────
 jest.mock('bcrypt', () => ({

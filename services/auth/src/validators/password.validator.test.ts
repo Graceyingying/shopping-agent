@@ -4,7 +4,7 @@
  * Tests for password complexity validation
  */
 
-import { PasswordValidator } from './password.validator';
+import { PasswordValidator } from './password.validator.js';
 
 describe('PasswordValidator', () => {
   describe('validate', () => {

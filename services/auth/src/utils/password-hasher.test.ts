@@ -5,7 +5,7 @@
  * Requirement 6.4: Hash password using bcrypt with cost factor 12
  */
 
-import { PasswordHasher, passwordHasher } from './password-hasher';
+import { PasswordHasher, passwordHasher } from './password-hasher.js';
 
 describe('PasswordHasher', () => {
   let hasher: PasswordHasher;

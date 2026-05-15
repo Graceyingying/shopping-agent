@@ -2,10 +2,10 @@
  * Middleware exports
  */
 
-export * from './validation.middleware';
-export * from './schemas/auth.schemas';
-export * from './html.sanitizer';
-export * from './file.upload.validator';
-export * from './url.validator';
-export * from './csrf.middleware';
-export * from './rate.limiter';
+export * from './validation.middleware.js';
+export * from './schemas/auth.schemas.js';
+export * from './html.sanitizer.js';
+export * from './file.upload.validator.js';
+export * from './url.validator.js';
+export * from './csrf.middleware.js';
+export * from './rate.limiter.js';

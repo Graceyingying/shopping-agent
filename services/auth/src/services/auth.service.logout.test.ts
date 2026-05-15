@@ -42,9 +42,9 @@ jest.mock('../utils/token-blacklist', () => ({
 }));
 
 import { PrismaClient } from '@prisma/client';
-import { AuthService } from './auth.service';
-import { PasswordHasher } from '../utils/password-hasher';
-import { TokenGenerator } from '../utils/token-generator';
+import { AuthService } from './auth.service.js';
+import { PasswordHasher } from '../utils/password-hasher.js';
+import { TokenGenerator } from '../utils/token-generator.js';
 
 describe('AuthService.logout', () => {
   let prisma: PrismaClient;

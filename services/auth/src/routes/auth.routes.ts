@@ -6,8 +6,8 @@
 
 import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
-import { AuthService } from '../services/auth.service';
-import { authenticate, requireRole } from '../middleware/authorization.middleware';
+import { AuthService } from '../services/auth.service.js';
+import { authenticate, requireRole } from '../middleware/authorization.middleware.js';
 
 export interface AuthRouterConfig {
   /** Whether to set the Secure flag on session cookies. Defaults to NODE_ENV === 'production'. */
@@ -101,11 +101,12 @@ export function createAuthRouter(authService: AuthService, config?: AuthRouterCo
           return;
         }
 
+        const msg = error.message.toLowerCase();
         if (
-          error.message.includes('email') ||
-          error.message.includes('password') ||
-          error.message.includes('name') ||
-          error.message.includes('role')
+          msg.includes('email') ||
+          msg.includes('password') ||
+          msg.includes('name') ||
+          msg.includes('role')
         ) {
           res.status(400).json({
             error: {

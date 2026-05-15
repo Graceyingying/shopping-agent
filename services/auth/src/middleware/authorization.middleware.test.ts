@@ -19,8 +19,8 @@ import {
   UserRole,
   AuthenticatedUser,
 } from './authorization.middleware';
-import { TokenGenerator } from '../utils/token-generator';
-import { logAuditEvent } from '../utils/audit-logger';
+import { TokenGenerator } from '../utils/token-generator.js';
+import { logAuditEvent } from '../utils/audit-logger.js';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 

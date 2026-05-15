@@ -10,8 +10,8 @@ jest.mock('@secure-shopping/shared/database', () => ({
 }));
 
 import { Router } from 'express';
-import { AuthService } from '../services/auth.service';
-import { createAuthRouter } from './auth.routes';
+import { AuthService } from '../services/auth.service.js';
+import { createAuthRouter } from './auth.routes.js';
 
 // Mock AuthService
 const mockAuthService = {

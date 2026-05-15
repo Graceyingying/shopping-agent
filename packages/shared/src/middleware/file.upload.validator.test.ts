@@ -19,7 +19,7 @@ import {
   validateFile,
   createFileUploadValidationMiddleware,
   FileInfo,
-} from './file.upload.validator';
+} from './file.upload.validator.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

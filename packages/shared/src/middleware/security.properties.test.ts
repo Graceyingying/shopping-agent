@@ -18,16 +18,16 @@ import * as fc from 'fast-check';
 import {
   sanitizeHtmlContent,
   containsJavaScript,
-} from './html.sanitizer';
+} from './html.sanitizer.js';
 import {
   validateFileSize,
   validateFileType,
   validateMagicBytes,
-} from './file.upload.validator';
+} from './file.upload.validator.js';
 import {
   validateUrl,
   sanitizeUrl,
-} from './url.validator';
+} from './url.validator.js';
 
 // ─── Property 16: Resource Access Authorization Check ─────────────────────────
 //

@@ -19,7 +19,7 @@ jest.mock('@secure-shopping/shared/cache', () => ({
   getRedisClient: mockGetRedisClient,
 }));
 
-import { addToBlacklist, isBlacklisted, removeFromBlacklist } from './token-blacklist';
+import { addToBlacklist, isBlacklisted, removeFromBlacklist } from './token-blacklist.js';
 
 describe('Token Blacklist', () => {
   beforeEach(() => {

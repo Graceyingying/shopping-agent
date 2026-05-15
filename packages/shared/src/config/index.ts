@@ -8,4 +8,4 @@ export {
   loadEnv,
   getEnvConfig,
   type EnvConfig,
-} from './env.validator';
+} from './env.validator.js';

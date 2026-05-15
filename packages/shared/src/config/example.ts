@@ -4,7 +4,7 @@
  * 此檔案展示如何在應用程式中正確使用環境變數配置
  */
 
-import { getEnvConfig } from './env.validator';
+import { getEnvConfig } from './env.validator.js';
 
 /**
  * 範例：在應用程式啟動時載入配置

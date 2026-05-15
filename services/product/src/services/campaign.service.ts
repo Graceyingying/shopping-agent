@@ -5,7 +5,7 @@
  */
 
 import { PrismaClient, CampaignStatus } from '@prisma/client';
-import { logAuditEvent } from '../utils/audit-logger';
+import { logAuditEvent } from '../utils/audit-logger.js';
 
 export interface CreateCampaignRequest {
   sellerId: string;

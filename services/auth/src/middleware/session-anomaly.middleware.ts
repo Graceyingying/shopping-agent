@@ -12,7 +12,7 @@
 
 import type { Request, Response, NextFunction } from 'express';
 import { getSession } from '@secure-shopping/shared/cache';
-import { logAuditEvent } from '../utils/audit-logger';
+import { logAuditEvent } from '../utils/audit-logger.js';
 
 /** Cookie name — must match the name used in auth.routes.ts */
 const SESSION_COOKIE_NAME = 'sid';

@@ -16,7 +16,7 @@ import {
   refreshTokenBodySchema,
   forgotPasswordBodySchema,
   resetPasswordBodySchema,
-} from './auth.schemas';
+} from './auth.schemas.js';
 
 // ─── emailSchema ──────────────────────────────────────────────────────────────
 

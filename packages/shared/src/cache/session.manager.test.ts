@@ -20,8 +20,8 @@ import {
   generateCsrfToken,
   getSessionConfig,
   type SessionData,
-} from './session.manager';
-import { getRedisClient } from './redis.client';
+} from './session.manager.js';
+import { getRedisClient } from './redis.client.js';
 
 // Mock Redis client
 jest.mock('./redis.client');

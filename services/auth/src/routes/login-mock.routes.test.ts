@@ -13,8 +13,8 @@ jest.mock('@secure-shopping/shared/database', () => ({
 import request from 'supertest';
 import express, { Express } from 'express';
 import cookieParser from 'cookie-parser';
-import { AuthService } from '../services/auth.service';
-import { createAuthRouter } from './auth.routes';
+import { AuthService } from '../services/auth.service.js';
+import { createAuthRouter } from './auth.routes.js';
 
 describe('POST /api/auth/login (mock-based)', () => {
   let app: Express;

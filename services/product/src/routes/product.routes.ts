@@ -7,9 +7,9 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { ProductService } from '../services/product.service';
-import { authenticate, requireRole } from '../middleware/auth.middleware';
-import { getPresignedUploadUrl, getPublicUrl } from '../utils/s3-helper';
+import { ProductService } from '../services/product.service.js';
+import { authenticate, requireRole } from '../middleware/auth.middleware.js';
+import { getPresignedUploadUrl, getPublicUrl } from '../utils/s3-helper.js';
 import { z } from 'zod';
 
 const productSchema = z.object({

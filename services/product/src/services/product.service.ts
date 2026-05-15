@@ -5,7 +5,7 @@
  */
 
 import { PrismaClient, ProductStatus } from '@prisma/client';
-import { logProductCreated, logAuditEvent } from '../utils/audit-logger';
+import { logProductCreated, logAuditEvent } from '../utils/audit-logger.js';
 
 export interface CreateProductRequest {
   sellerId: string;

@@ -16,9 +16,9 @@ import request from 'supertest';
 import express, { Express } from 'express';
 import cookieParser from 'cookie-parser';
 import { PrismaClient } from '@prisma/client';
-import { AuthService } from './auth.service';
-import { PasswordHasher } from '../utils/password-hasher';
-import { createAuthRouter } from '../routes/auth.routes';
+import { AuthService } from './auth.service.js';
+import { PasswordHasher } from '../utils/password-hasher.js';
+import { createAuthRouter } from '../routes/auth.routes.js';
 import { generateSessionId } from '@secure-shopping/shared/cache';
 
 // Mock bcrypt to avoid native module compilation requirement

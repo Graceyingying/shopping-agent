@@ -4,7 +4,7 @@
  * Tests for email validation logic
  */
 
-import { EmailValidator } from './email.validator';
+import { EmailValidator } from './email.validator.js';
 
 describe('EmailValidator', () => {
   describe('validate', () => {

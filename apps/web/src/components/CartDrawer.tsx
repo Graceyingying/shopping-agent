@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 interface CartItem {
   productId: string;
@@ -14,10 +14,24 @@ interface CartDrawerProps {
   onClose: () => void;
   items: CartItem[];
   onRemove: (id: string) => void;
+  isLoggedIn: boolean;
+  onOpenAuth: () => void;
 }
 
-export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, items, onRemove }) => {
+export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, items, onRemove, isLoggedIn, onOpenAuth }) => {
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const navigate = useNavigate();
+
+  const handleCheckoutClick = () => {
+    if (!isLoggedIn) {
+      alert('請先登入會員後再結帳 / PLEASE LOGIN TO CHECKOUT');
+      onOpenAuth();
+      onClose();
+    } else {
+      navigate('/checkout');
+      onClose();
+    }
+  };
 
   return (
     <>
@@ -70,11 +84,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, items, 
               <span style={{ fontWeight: 600 }}>總計 TOTAL</span>
               <span style={{ fontWeight: 800, fontSize: '1.2rem' }}>NT$ {total.toLocaleString()}</span>
             </div>
-            <Link to="/checkout" onClick={onClose} style={{ textDecoration: 'none' }}>
-              <button className="btn-primary" style={{ width: '100%', borderRadius: '0', padding: '18px', fontWeight: 700 }}>
-                CHECKOUT 結帳
-              </button>
-            </Link>
+            <button 
+              onClick={handleCheckoutClick}
+              className="btn-primary" 
+              style={{ width: '100%', borderRadius: '0', padding: '18px', fontWeight: 700, cursor: 'pointer' }}
+            >
+              CHECKOUT 結帳
+            </button>
           </div>
         )}
       </div>

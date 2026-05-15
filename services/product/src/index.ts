@@ -12,9 +12,9 @@ import { connectRedis, disconnectRedis } from '@secure-shopping/shared/cache';
 import { connectMongoDB, disconnectMongoDB } from '@secure-shopping/shared/database';
 
 // Import routes
-import { createCampaignRouter } from './routes/campaign.routes';
-import { createProductRouter } from './routes/product.routes';
-import { ensureBucket } from './utils/s3-helper';
+import { createCampaignRouter } from './routes/campaign.routes.js';
+import { createProductRouter } from './routes/product.routes.js';
+import { ensureBucket } from './utils/s3-helper.js';
 
 const prisma = new PrismaClient();
 const app: Express = express();

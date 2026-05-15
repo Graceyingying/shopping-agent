@@ -10,7 +10,7 @@ export {
   connectDatabase,
   checkDatabaseHealth,
   type PrismaClient,
-} from './client';
+} from './client.js';
 
 // Re-export all Prisma types
 export * from '@prisma/client';
@@ -28,7 +28,7 @@ export {
   type MongoClient,
   type Db,
   type Collection,
-} from './mongodb.client';
+} from './mongodb.client.js';
 
 // Export MongoDB types
 export type {
@@ -37,4 +37,4 @@ export type {
   AuditLogDocument,
   AuditQuery,
   AuditLogStats,
-} from './mongodb.types';
+} from './mongodb.types.js';

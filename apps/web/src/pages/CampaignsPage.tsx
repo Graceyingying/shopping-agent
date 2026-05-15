@@ -8,16 +8,24 @@ export const CampaignsPage = () => {
   useEffect(() => {
     const fetchCampaigns = async () => {
       try {
+        // 優先從 localStorage 獲取賣家新增的模擬數據
+        const savedCampaigns = localStorage.getItem('mockCampaigns');
+        if (savedCampaigns) {
+          const parsed = JSON.parse(savedCampaigns);
+          const formatted = parsed.map((c: any) => ({
+            ...c,
+            country: c.country || 'GLOBAL',
+            image: c.image || 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800&auto=format&fit=crop',
+            status: c.status || 'Active'
+          }));
+          setCampaigns(formatted);
+          return;
+        }
+
         const res = await api.product.listCampaigns();
         setCampaigns(res.data.data);
       } catch (err) {
-        // 模擬數據
-        setCampaigns([
-          { id: '1', name: 'Tokyo Pop-up Store', country: 'JAPAN', image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800&auto=format&fit=crop', status: 'Active' },
-          { id: '2', name: 'Paris Selection', country: 'FRANCE', image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=800&auto=format&fit=crop', status: 'Active' },
-          { id: '3', name: 'Seoul Essentials', country: 'KOREA', image: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?q=80&w=800&auto=format&fit=crop', status: 'Coming Soon' },
-          { id: '4', name: 'London Classics', country: 'UK', image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=800&auto=format&fit=crop', status: 'Ended' }
-        ]);
+        console.error('獲取行程失敗，且無本地緩存');
       }
     };
     fetchCampaigns();

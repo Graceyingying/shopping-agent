@@ -17,7 +17,7 @@ import {
   deleteUserSessions,
   getUserSessions,
   hasSessionIpChanged,
-} from './index';
+} from './index.js';
 
 /**
  * Example 1: Basic Connection and Health Check

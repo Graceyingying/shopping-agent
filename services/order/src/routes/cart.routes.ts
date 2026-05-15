@@ -6,8 +6,8 @@
 
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import { authenticate, requireRole } from '../middleware/auth.middleware';
-import { getCart, addToCart, updateCartItem, removeFromCart, clearCart } from '../services/cart.service';
+import { authenticate, requireRole } from '../middleware/auth.middleware.js';
+import { getCart, addToCart, updateCartItem, removeFromCart, clearCart } from '../services/cart.service.js';
 import { z } from 'zod';
 
 const addToCartSchema = z.object({

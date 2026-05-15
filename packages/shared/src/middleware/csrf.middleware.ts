@@ -17,7 +17,7 @@
 
 import { randomBytes } from 'crypto';
 import type { Request, Response, NextFunction } from 'express';
-import { getSession, updateSession } from '../cache/session.manager';
+import { getSession, updateSession } from '../cache/session.manager.js';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 

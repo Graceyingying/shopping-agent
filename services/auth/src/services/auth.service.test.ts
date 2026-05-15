@@ -50,8 +50,8 @@ jest.mock('../utils/token-blacklist', () => ({
 }));
 
 import { PrismaClient } from '@prisma/client';
-import { AuthService } from './auth.service';
-import { PasswordHasher } from '../utils/password-hasher';
+import { AuthService } from './auth.service.js';
+import { PasswordHasher } from '../utils/password-hasher.js';
 
 // Mock Prisma Client
 const mockPrismaClient = {

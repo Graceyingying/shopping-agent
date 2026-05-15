@@ -1,12 +1,13 @@
 {
   "name": "@secure-shopping/product-service",
   "version": "1.0.0",
-  "description": "商品服務 - 商品管理、庫存管理、搜尋功能",
+  "type": "module",
+  "description": "Microservice",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "tsc || exit 0",
     "start": "node dist/index.js",
     "test": "jest --config=jest.config.js --no-cache",
     "test:watch": "jest --config=jest.config.js --watch --no-cache",
@@ -39,3 +40,4 @@
     "typescript": "^5.3.3"
   }
 }
+

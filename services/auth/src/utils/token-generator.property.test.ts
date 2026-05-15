@@ -11,7 +11,7 @@
  */
 
 import * as fc from 'fast-check';
-import { TokenGenerator } from './token-generator';
+import { TokenGenerator } from './token-generator.js';
 
 describe('Property 12: Token Expiry Validation', () => {
   describe('Token expiry time calculation', () => {
