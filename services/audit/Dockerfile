@@ -1,6 +1,6 @@
 # Multi-stage build for Audit Service
 # Stage 1: Build stage
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 
 # Set working directory
 WORKDIR /app
@@ -30,7 +30,7 @@ WORKDIR /app/services/audit
 RUN pnpm run build
 
 # Stage 2: Production stage
-FROM node:20-alpine AS production
+FROM node:26-alpine AS production
 
 # Install dumb-init for proper signal handling
 RUN apk add --no-cache dumb-init
