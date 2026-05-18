@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@secure-shopping/shared": "workspace:*",
-    "express": "^4.18.2",
+    "express": "^4.22.2",
     "nodemailer": "^6.9.7",
     "zod": "^3.22.4"
   },
