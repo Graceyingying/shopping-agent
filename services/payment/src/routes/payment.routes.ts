@@ -24,10 +24,10 @@ export function createPaymentRouter(prisma: PrismaClient): Router {
   const paymentService = new PaymentService(prisma);
 
   /**
-   * POST /api/payments/intents
+   * POST /api/payments/intent
    * Create a payment intent
    */
-  router.post('/intents', authenticate, async (req: Request, res: Response) => {
+  router.post('/intent', authenticate, async (req: Request, res: Response) => {
     try {
       const validatedData = paymentIntentSchema.parse(req.body);
       
@@ -44,6 +44,23 @@ export function createPaymentRouter(prisma: PrismaClient): Router {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', details: error.errors } });
       }
+      res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: (error as Error).message } });
+    }
+  });
+
+  /**
+   * POST /api/payments/:paymentId/confirm
+   * Manually confirm payment (Dev only)
+   */
+  router.post('/:paymentId/confirm', authenticate, async (req: Request, res: Response) => {
+    try {
+      const result = await paymentService.confirmPayment(
+        req.params.paymentId,
+        req.user!.userId,
+        req.ip || 'unknown'
+      );
+      res.status(200).json({ data: result });
+    } catch (error) {
       res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: (error as Error).message } });
     }
   });

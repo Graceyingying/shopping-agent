@@ -1,11 +1,12 @@
 import axios from 'axios';
 
-// 基礎 URL 配置 (開發環境直接指向各微服務端口)
+// 基礎 URL 配置 (強制指向 Nginx Gateway Port 80)
+// Cache buster: v2
 const SERVICES = {
-  AUTH: 'http://localhost:3001/api',
-  PRODUCT: 'http://localhost:3002/api',
-  ORDER: 'http://localhost:3003/api',
-  PAYMENT: 'http://localhost:3004/api',
+  AUTH: '/api/',
+  PRODUCT: '/api/',
+  ORDER: '/api/',
+  PAYMENT: '/api/',
 };
 
 const client = axios.create({
@@ -38,19 +39,24 @@ client.interceptors.response.use(
 
 export const api = {
   auth: {
-    login: (data: any) => client.post(`${SERVICES.AUTH}/auth/login`, data),
-    register: (data: any) => client.post(`${SERVICES.AUTH}/auth/register`, data),
-    me: () => client.get(`${SERVICES.AUTH}/auth/me`),
+    login: (data: any) => client.post(`${SERVICES.AUTH}auth/login/`, data),
+    register: (data: any) => client.post(`${SERVICES.AUTH}auth/register/`, data),
+    me: () => client.get(`${SERVICES.AUTH}auth/me/`),
   },
   product: {
-    listCampaigns: (params: any) => client.get(`${SERVICES.PRODUCT}/campaigns`, { params }),
-    getCampaign: (id: string) => client.get(`${SERVICES.PRODUCT}/campaigns/${id}`),
-    listProducts: (params: any) => client.get(`${SERVICES.PRODUCT}/products`, { params }),
-    getProduct: (id: string) => client.get(`${SERVICES.PRODUCT}/products/${id}`),
+    listCampaigns: (params: any) => client.get(`${SERVICES.PRODUCT}campaigns/`, { params }),
+    getCampaign: (id: string) => client.get(`${SERVICES.PRODUCT}campaigns/${id}/`),
+    listProducts: (params: any) => client.get(`${SERVICES.PRODUCT}products/`, { params }),
+    getProduct: (id: string) => client.get(`${SERVICES.PRODUCT}products/${id}/`),
   },
   order: {
-    getCart: () => client.get(`${SERVICES.ORDER}/cart`),
-    addToCart: (data: any) => client.post(`${SERVICES.ORDER}/cart/items`, data),
-    createOrder: (data: any) => client.post(`${SERVICES.ORDER}/orders`, data),
+    getCart: () => client.get(`${SERVICES.ORDER}cart/`),
+    addToCart: (data: any) => client.post(`${SERVICES.ORDER}cart/items/`, data),
+    createOrder: (data: any) => client.post(`${SERVICES.ORDER}orders/`, data),
+    getOrders: () => client.get(`${SERVICES.ORDER}orders/`),
+  },
+  payment: {
+    createPaymentIntent: (data: any) => client.post(`${SERVICES.PAYMENT}payments/intent/`, data),
+    confirmPayment: (paymentId: string) => client.post(`${SERVICES.PAYMENT}payments/${paymentId}/confirm/`),
   }
 };

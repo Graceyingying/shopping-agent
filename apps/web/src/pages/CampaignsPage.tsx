@@ -1,13 +1,28 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { api } from '../api/client';
+import { supabase } from '../lib/supabase';
 
 export const CampaignsPage = () => {
+  const navigate = useNavigate();
   const [campaigns, setCampaigns] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchCampaigns = async () => {
       try {
+        const { data: dbCampaigns, error } = await supabase.from('campaigns').select('*').order('created_at', { ascending: false });
+        if (dbCampaigns && !error) {
+          const formatted = dbCampaigns.map((c: any) => ({
+            ...c,
+            country: c.country || 'GLOBAL',
+            image: c.image || 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800&auto=format&fit=crop',
+            status: c.status || 'Active'
+          }));
+          setCampaigns(formatted);
+          return;
+        }
+
         // 優先從 localStorage 獲取賣家新增的模擬數據
         const savedCampaigns = localStorage.getItem('mockCampaigns');
         if (savedCampaigns) {
@@ -52,7 +67,13 @@ export const CampaignsPage = () => {
             }}>
               <p style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' }}>{c.country}</p>
               <h2 style={{ fontSize: '1.8rem', marginBottom: '20px' }}>{c.name}</h2>
-              <button className="btn-primary" style={{ background: 'white', color: 'black' }}>進入連線</button>
+              <button 
+                className="btn-primary" 
+                onClick={() => navigate(`/campaigns/${c.id}`)}
+                style={{ background: 'white', color: 'black' }}
+              >
+                進入連線
+              </button>
             </div>
             {c.status !== 'Active' && (
               <div style={{ 

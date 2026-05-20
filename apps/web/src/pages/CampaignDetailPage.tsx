@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { supabase } from '../lib/supabase';
 
-export const CampaignDetailPage = ({ onAddToCart }: any) => {
+export const CampaignDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [campaign, setCampaign] = useState<any>(null);
@@ -10,29 +11,53 @@ export const CampaignDetailPage = ({ onAddToCart }: any) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // 獲取行程資料
-    const savedCampaigns = localStorage.getItem('mockCampaigns');
-    if (savedCampaigns) {
-      const parsed = JSON.parse(savedCampaigns);
-      const found = parsed.find((c: any) => c.id === id);
-      if (found) {
-        setCampaign(found);
-      }
-    }
+    const loadCampaignData = async () => {
+      try {
+        const { data: dbCamp, error: campErr } = await supabase.from('campaigns').select('*').eq('id', id).single();
+        const { data: dbProds, error: prodErr } = await supabase.from('products').select('*').eq('campaignid', id).order('created_at', { ascending: false });
 
-    // 獲取該行程的商品
-    const savedProducts = localStorage.getItem('mockProducts');
-    if (savedProducts) {
-      const parsed = JSON.parse(savedProducts);
-      // 篩選出 campaignId 符合的商品
-      const filtered = parsed.filter((p: any) => p.campaignId === id).map((p: any) => ({
-        ...p,
-        price: typeof p.price === 'string' ? Number(p.price.replace(/[^0-9]/g, '')) : p.price,
-        image: p.images?.[0] || p.image || 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=800&auto=format&fit=crop'
-      }));
-      setProducts(filtered);
-    }
-    setLoading(false);
+        if (dbCamp && !campErr) {
+          setCampaign(dbCamp);
+          if (dbProds && !prodErr) {
+            setProducts(dbProds.map((p: any) => ({
+              ...p,
+              price: Number(p.price) || 0,
+              image: p.images?.[0] || p.image || 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=800&auto=format&fit=crop'
+            })));
+          }
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.error('從 Supabase 獲取連線行程詳情失敗，嘗試從本地獲取');
+      }
+
+      // 獲取行程資料
+      const savedCampaigns = localStorage.getItem('mockCampaigns');
+      if (savedCampaigns) {
+        const parsed = JSON.parse(savedCampaigns);
+        const found = parsed.find((c: any) => c.id === id);
+        if (found) {
+          setCampaign(found);
+        }
+      }
+
+      // 獲取該行程的商品
+      const savedProducts = localStorage.getItem('mockProducts');
+      if (savedProducts) {
+        const parsed = JSON.parse(savedProducts);
+        // 篩選出 campaignId 符合 the id 的商品
+        const filtered = parsed.filter((p: any) => p.campaignId === id).map((p: any) => ({
+          ...p,
+          price: typeof p.price === 'string' ? Number(p.price.replace(/[^0-9]/g, '')) : p.price,
+          image: p.images?.[0] || p.image || 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=800&auto=format&fit=crop'
+        }));
+        setProducts(filtered);
+      }
+      setLoading(false);
+    };
+
+    loadCampaignData();
   }, [id]);
 
   if (loading) return <div style={{ paddingTop: '200px', textAlign: 'center' }}>LOADING...</div>;
@@ -85,21 +110,17 @@ export const CampaignDetailPage = ({ onAddToCart }: any) => {
                   </div>
                   <div className="product-info">
                     <h3 style={{ fontSize: '1rem', fontWeight: 600 }}>{p.name}</h3>
-                    <p className="product-price" style={{ marginTop: '10px' }}>NT$ {p.price.toLocaleString()}</p>
+                    <p className="product-price" style={{ marginTop: '10px' }}>NT$ {p.price?.toLocaleString() || p.price}</p>
                   </div>
                 </Link>
                 <button 
                   className="btn-primary" 
                   onClick={() => {
-                    if (p.sizes && p.sizes.length > 0) {
-                      navigate(`/products/${p.id}`);
-                    } else {
-                      onAddToCart(p);
-                    }
+                    navigate(`/products/${p.id}`);
                   }}
                   style={{ marginTop: '20px', width: '100%', padding: '12px', fontSize: '0.75rem' }}
                 >
-                  {p.sizes && p.sizes.length > 0 ? 'SELECT OPTIONS' : 'ADD TO CART'}
+                  VIEW DETAILS / 查看詳情
                 </button>
               </motion.div>
             ))}

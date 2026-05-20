@@ -47,7 +47,7 @@ export function createOrderRouter(prisma: PrismaClient): Router {
    * Create order (Buyer only)
    * Requirement 9.2, 9.3
    */
-  router.post('/', authenticate, requireRole(['buyer']), async (req: Request, res: Response) => {
+  router.post('/', authenticate, requireRole(['buyer', 'admin']), async (req: Request, res: Response) => {
     try {
       const data = createOrderSchema.parse(req.body);
 

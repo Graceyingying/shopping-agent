@@ -55,6 +55,7 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
     };
     next();
   } catch (err) {
+    console.error('[OrderService] JWT Verification Failed:', (err as Error).message);
     return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Invalid token' } });
   }
 };

@@ -9,8 +9,8 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "pnpm --parallel --filter './services/*' dev",
-    "build": "pnpm --recursive --filter './services/*' --filter './apps/*' build",
+    "dev": "pnpm --parallel --filter \"./services/*\" dev",
+    "build": "pnpm --recursive --filter \"./services/*\" --filter \"./apps/*\" build",
     "build:ts": "tsc --build",
     "build:ts:clean": "tsc --build --clean",
     "test": "pnpm --recursive test",

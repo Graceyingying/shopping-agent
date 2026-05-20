@@ -411,8 +411,8 @@ export class AuthService {
       throw new Error('Invalid email or password');
     }
 
-    // Check if email is verified
-    if (!user.emailVerified) {
+    // Check if email is verified (admin bypasses this requirement)
+    if (!user.emailVerified && user.role !== 'admin') {
       await logLoginFailure(
         data.email,
         data.ipAddress,
@@ -523,8 +523,8 @@ export class AuthService {
         throw new Error('Invalid refresh token');
       }
 
-      // Check if email is verified
-      if (!user.emailVerified) {
+      // Check if email is verified (admin bypasses this requirement)
+      if (!user.emailVerified && user.role !== 'admin') {
         await logTokenRefreshFailure(
           data.ipAddress,
           'Email not verified',

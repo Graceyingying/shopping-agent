@@ -114,9 +114,35 @@ export class PaymentService {
   }
 
   /**
+   * Manually confirm payment (Development / Testing)
+   */
+  async confirmPayment(paymentId: string, userId: string, ipAddress: string) {
+    const payment = await this.prisma.payment.findUnique({
+      where: { id: paymentId },
+    });
+
+    if (!payment) throw new Error('Payment not found');
+    if (payment.status !== 'pending') throw new Error('Payment is not in pending status');
+
+    await this.processPaymentSuccess(paymentId, payment.orderId);
+
+    await logAuditEvent({
+      userId,
+      ipAddress,
+      eventType: 'transaction',
+      action: 'manual_confirm_payment',
+      resource: 'payment',
+      result: 'success',
+      metadata: { paymentId, orderId: payment.orderId },
+    });
+
+    return { success: true };
+  }
+
+  /**
    * Process successful payment
    */
-  private async processPaymentSuccess(paymentId: string, orderId: string) {
+  public async processPaymentSuccess(paymentId: string, orderId: string) {
     await this.prisma.$transaction([
       // Update payment record
       this.prisma.payment.update({

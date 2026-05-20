@@ -1,26 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import './index.css';
-import { AuthModal } from './components/AuthModal';
-import { CartDrawer } from './components/CartDrawer';
 import { SellerDashboard } from './pages/SellerDashboard';
-import { OrdersPage } from './pages/OrdersPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { CheckoutPage } from './pages/CheckoutPage';
 import { CampaignsPage } from './pages/CampaignsPage';
 import { CampaignDetailPage } from './pages/CampaignDetailPage';
 import ProductsPage from './pages/ProductsPage';
 import { api } from './api/client';
 
-// 動畫配置
+import { supabase } from './lib/supabase';
+
 const pageVariants = {
   initial: { opacity: 0, y: 10 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -10 }
 };
 
-const HomePage = ({ campaigns, products, onAddToCart }: any) => {
+const HomePage = ({ campaigns, products }: any) => {
   const navigate = useNavigate();
   return (
   <motion.main 
@@ -68,7 +65,11 @@ const HomePage = ({ campaigns, products, onAddToCart }: any) => {
                 <div className="product-info">
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.7rem', fontWeight: 700 }}>{c.country || 'GLOBAL'}</p>
                   <h3 style={{ marginTop: '8px' }}>{c.name}</h3>
-                  <button className="btn-primary" style={{ marginTop: '15px', padding: '10px 20px', background: 'transparent', border: '1px solid #000', color: '#000' }}>
+                  <button 
+                    className="btn-primary" 
+                    onClick={(e) => { e.preventDefault(); navigate(`/campaigns/${c.id}`); }}
+                    style={{ marginTop: '15px', padding: '10px 20px', background: 'transparent', border: '1px solid #000', color: '#000' }}
+                  >
                     ENTER / 進入連線
                   </button>
                 </div>
@@ -81,8 +82,8 @@ const HomePage = ({ campaigns, products, onAddToCart }: any) => {
       <section style={{ padding: '0 0 100px' }} id="best-sellers">
         <h2 className="section-title">熱門單品 BEST SELLERS</h2>
         <div className="card-grid">
-          {(products.filter((p: any) => p.isBestSeller).length > 0 
-            ? products.filter((p: any) => p.isBestSeller) 
+          {(products.filter((p: any) => p.isbestseller).length > 0 
+            ? products.filter((p: any) => p.isbestseller) 
             : products
           ).map((p: any, i: number) => (
             <motion.div 
@@ -99,22 +100,18 @@ const HomePage = ({ campaigns, products, onAddToCart }: any) => {
                 </div>
                 <div className="product-info">
                   <h3>{p.name}</h3>
-                  <p className="product-price" style={{ marginTop: '10px' }}>NT$ {p.price.toLocaleString()}</p>
+                  <p className="product-price" style={{ marginTop: '10px' }}>NT$ {p.price?.toLocaleString() || p.price}</p>
                 </div>
               </Link>
               <button 
                 className="btn-primary" 
                 onClick={(e) => { 
                   e.preventDefault(); 
-                  if (p.sizes && p.sizes.length > 0) {
-                    navigate(`/products/${p.id}`);
-                  } else {
-                    onAddToCart(p);
-                  }
+                  navigate(`/products/${p.id}`);
                 }}
                 style={{ marginTop: '20px', width: '100%', padding: '12px', fontSize: '0.75rem' }}
               >
-                {p.sizes && p.sizes.length > 0 ? 'SELECT OPTIONS' : 'ADD TO CART'}
+                VIEW DETAILS / 查看詳情
               </button>
             </motion.div>
           ))}
@@ -125,79 +122,93 @@ const HomePage = ({ campaigns, products, onAddToCart }: any) => {
   );
 };
 
+const AdminLogin = () => {
+  const [password, setPassword] = useState('');
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const adminPassword = import.meta.env.VITE_ADMIN_PASSWORD || 'X=s/tTy5350';
+    if (password === adminPassword) {
+      localStorage.setItem('isAdmin', 'true');
+      window.location.href = '/seller';
+    } else {
+      alert('密碼錯誤');
+    }
+  };
+
+  return (
+    <div style={{ paddingTop: '150px', minHeight: '60vh', display: 'flex', justifyContent: 'center' }}>
+      <div style={{ width: '100%', maxWidth: '400px', padding: '40px', background: '#fff', border: '1px solid #eee' }}>
+        <h2 style={{ textAlign: 'center', letterSpacing: '0.2em', marginBottom: '30px' }}>ADMIN LOGIN</h2>
+        <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <input 
+            type="password" 
+            placeholder="請輸入管理員密碼" 
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            style={{ padding: '15px', border: '1px solid #ddd', outline: 'none' }}
+          />
+          <button type="submit" className="btn-primary" style={{ padding: '15px' }}>LOGIN</button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 function App() {
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [user, setUser] = useState<any>(() => {
-    try {
-      const saved = localStorage.getItem('app_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [cartItems, setCartItems] = useState<any[]>(() => {
-    try {
-      const saved = localStorage.getItem('app_cart');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem('app_cart', JSON.stringify(cartItems));
-  }, [cartItems]);
-
   const [campaigns, setCampaigns] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
+  const isAdmin = localStorage.getItem('isAdmin') === 'true';
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // 優先讀取模擬行程
-        const savedCampaigns = localStorage.getItem('mockCampaigns');
-        const savedProducts = localStorage.getItem('mockProducts');
+        const { data: dbCampaigns, error: campErr } = await supabase.from('campaigns').select('*').order('created_at', { ascending: false });
+        const { data: dbProducts, error: prodErr } = await supabase.from('products').select('*').order('created_at', { ascending: false });
 
-        if (savedCampaigns) {
-          setCampaigns(JSON.parse(savedCampaigns).map((c: any) => ({
+        if (dbCampaigns && !campErr) {
+          setCampaigns(dbCampaigns.map((c: any) => ({
             ...c,
             image: c.image || 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800&auto=format&fit=crop'
           })));
         } else {
-          // API Fallback for Campaigns
-          const campRes = await api.product.listCampaigns({ limit: 4 });
-          setCampaigns(campRes.data.data);
+          const savedCampaigns = localStorage.getItem('mockCampaigns');
+          if (savedCampaigns) {
+            setCampaigns(JSON.parse(savedCampaigns).map((c: any) => ({
+              ...c,
+              image: c.image || 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800&auto=format&fit=crop'
+            })));
+          } else {
+            const campRes = await api.product.listCampaigns({ limit: 4 });
+            setCampaigns(campRes.data.data);
+          }
         }
 
-        if (savedProducts) {
-          setProducts(JSON.parse(savedProducts).map((p: any) => ({
+        if (dbProducts && !prodErr) {
+          setProducts(dbProducts.map((p: any) => ({
             ...p,
-            price: typeof p.price === 'string' ? Number(p.price.replace(/[^0-9]/g, '')) : p.price,
+            price: Number(p.price) || 0,
             image: p.images?.[0] || p.image || 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=800&auto=format&fit=crop'
           })));
         } else {
-          // API Fallback for Products
-          const prodRes = await api.product.listProducts({ limit: 4 });
-          setProducts(prodRes.data.data);
+          const savedProducts = localStorage.getItem('mockProducts');
+          if (savedProducts) {
+            setProducts(JSON.parse(savedProducts).map((p: any) => ({
+              ...p,
+              price: typeof p.price === 'string' ? Number(p.price.replace(/[^0-9]/g, '')) : p.price,
+              image: p.images?.[0] || p.image || 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=800&auto=format&fit=crop'
+            })));
+          } else {
+            const prodRes = await api.product.listProducts({ limit: 4 });
+            setProducts(prodRes.data.data);
+          }
         }
-
       } catch (err) {
         console.error('API 連線失敗，已嘗試從本地存取');
       }
     };
     fetchData();
   }, []);
-
-  const handleAddToCart = (p: any) => {
-    setCartItems(prev => {
-      const existing = prev.find(item => item.productId === (p.id || p.productId));
-      if (existing) return prev.map(item => item.productId === (p.id || p.productId) ? { ...item, quantity: item.quantity + 1 } : item);
-      return [...prev, { productId: p.id || p.productId, productName: p.name, price: p.price, quantity: 1, image: p.image || p.images?.[0] }];
-    });
-    setIsCartOpen(true);
-  };
 
   return (
     <BrowserRouter>
@@ -217,90 +228,34 @@ function App() {
           
           <div className="nav-links">
             <Link to="/products">所有商品</Link>
-            <Link to="/campaigns">代購連線</Link>
-            {(user?.role === 'seller' || user?.role === 'admin') && (
-              <Link to="/seller" style={{ color: '#999', fontSize: '0.75rem' }}>賣家後台</Link>
+            <Link to="/campaigns">連線行程</Link>
+            {isAdmin && (
+              <Link to="/seller" style={{ color: '#999', fontSize: '0.75rem' }}>管理後台</Link>
             )}
           </div>
 
           <div style={{ display: 'flex', gap: '25px', alignItems: 'center' }}>
-            {user ? (
-              <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-                <Link to="/orders" style={{ textDecoration: 'none', color: '#000', fontSize: '0.8rem', fontWeight: 600 }}>我的訂單</Link>
-                <span onClick={() => { setUser(null); localStorage.removeItem('app_user'); }} style={{ fontSize: '0.8rem', color: '#999', cursor: 'pointer' }}>登出</span>
-              </div>
-            ) : (
-              <span onClick={() => setIsAuthOpen(true)} style={{ cursor: 'pointer', fontSize: '1.2rem' }}>👤</span>
+            {isAdmin && (
+               <span onClick={() => { localStorage.removeItem('isAdmin'); window.location.reload(); }} style={{ fontSize: '0.8rem', color: '#999', cursor: 'pointer' }}>登出</span>
             )}
-            <div style={{ position: 'relative' }}>
-              <span 
-                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)} 
-                style={{ cursor: 'pointer', fontSize: '1.2rem' }}
-              >
-                🔔
-              </span>
-              
-              <AnimatePresence>
-                {isNotificationsOpen && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
-                    style={{ 
-                      position: 'absolute', top: '40px', right: '-10px', width: '300px', 
-                      background: 'white', boxShadow: '0 10px 40px rgba(0,0,0,0.1)', 
-                      padding: '20px', zIndex: 1000, border: '1px solid #eee' 
-                    }}
-                  >
-                    <h4 style={{ fontSize: '0.75rem', letterSpacing: '0.1em', marginBottom: '15px', borderBottom: '1px solid #eee', paddingBottom: '10px' }}>NOTIFICATIONS</h4>
-                    <div style={{ fontSize: '0.8rem', color: '#666' }}>
-                      <div style={{ marginBottom: '15px', paddingBottom: '15px', borderBottom: '1px dotted #eee' }}>
-                        <p style={{ color: '#000', fontWeight: 600 }}>歡迎來到 HUANG_WORLDWIDE</p>
-                        <p style={{ fontSize: '0.7rem', marginTop: '5px' }}>您的帳號已準備就緒，開始探索全球連線商品吧！</p>
-                      </div>
-                      <div style={{ color: '#999', textAlign: 'center', padding: '10px 0' }}>暫無更多新通知</div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-            <span onClick={() => setIsCartOpen(true)} style={{ cursor: 'pointer', position: 'relative', fontSize: '1.2rem' }}>
-              🛒 {cartItems.length > 0 && (
-                <motion.span 
-                  initial={{ scale: 0 }} animate={{ scale: 1 }}
-                  style={{ position: 'absolute', top: '-10px', right: '-10px', background: 'red', color: 'white', borderRadius: '50%', padding: '2px 6px', fontSize: '10px' }}
-                >
-                  {cartItems.length}
-                </motion.span>
-              )}
-            </span>
           </div>
         </nav>
 
         <AnimatePresence mode="wait">
           <Routes>
-            <Route path="/" element={<HomePage campaigns={campaigns} products={products} onAddToCart={handleAddToCart} />} />
-            <Route path="/products" element={<ProductsPage onAddToCart={handleAddToCart} />} />
-            <Route path="/products/:id" element={<ProductDetailPage onAddToCart={handleAddToCart} />} />
-            <Route path="/checkout" element={<CheckoutPage items={cartItems} />} />
+            <Route path="/" element={<HomePage campaigns={campaigns} products={products} />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/products/:id" element={<ProductDetailPage />} />
             <Route path="/campaigns" element={<CampaignsPage />} />
-            <Route path="/campaigns/:id" element={<CampaignDetailPage onAddToCart={handleAddToCart} />} />
-            <Route path="/seller" element={<SellerDashboard />} />
-            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
+            <Route path="/seller" element={isAdmin ? <SellerDashboard /> : <AdminLogin />} />
+            <Route path="/admin-login" element={<AdminLogin />} />
           </Routes>
         </AnimatePresence>
 
-        <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} onSuccess={(t, u) => { setUser(u); localStorage.setItem('app_user', JSON.stringify(u)); }} />
-        <CartDrawer 
-          isOpen={isCartOpen} 
-          onClose={() => setIsCartOpen(false)} 
-          items={cartItems} 
-          onRemove={(id) => setCartItems(p => p.filter(i => i.productId !== id))}
-          isLoggedIn={!!user}
-          onOpenAuth={() => setIsAuthOpen(true)}
-        />
-
         <footer style={{ background: '#f5f5f5', padding: '100px 40px', borderTop: '1px solid #ddd', marginTop: '100px' }}>
           <div className="container" style={{ textAlign: 'center', color: '#999', fontSize: '0.75rem', letterSpacing: '0.1em' }}>
-            © 2024 HUANG WORLDWIDE. ALL RIGHTS RESERVED.
+            © 2026 HUANG WORLDWIDE. ALL RIGHTS RESERVED.
           </div>
         </footer>
       </div>
